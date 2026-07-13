@@ -60,12 +60,12 @@ doc.add_paragraph(
     'Invariant Representation (GTIR), which extracts a 167-dimensional encoding '
     'of invariant features from glyph images of any font. The feature vector fuses '
     'three complementary mathematical feature families:\n\n'
-    '• Bézier Curve Geometric Features (128-dim): arc length, curvature energy, control polygon area ratio\n'
+    '• Bezier Curve Geometric Features (128-dim): arc length, curvature energy, control polygon area ratio\n'
     '• Hu Invariant Moments (7-dim): translation/rotation/scale invariant\n'
     '• Persistent Homology Topological Features (32-dim): 8-dim statistics + 8-dim bottleneck + 16-dim landscape\n\n'
-    'Fusion weights (determined by 5-fold cross-validation): α=1.0, β=2.5, γ=1.8\n'
+    'Fusion weights (determined by 5-fold cross-validation): alpha=1.0, beta=2.5, gamma=1.8\n'
     'Component-weighted cosine similarity weights: w_b=0.35, w_h=0.35, w_p=0.30\n'
-    'Processing time: 8.4±1.2 ms/character (single-core CPU)'
+    'Processing time: 8.4+-1.2 ms/character (single-core CPU)'
 )
 
 doc.add_heading('2. Class Structure', level=1)
@@ -73,7 +73,7 @@ doc.add_paragraph(
     'Main Class: GTIRFeatureExtractor\n\n'
     'Inner Classes:\n'
     '• Point2D — 2D point representation (x, y coordinates)\n'
-    '• BezierSegment — Cubic Bézier curve segment (P0, P1, P2, P3 control points)\n'
+    '• BezierSegment — Cubic Bezier curve segment (P0, P1, P2, P3 control points)\n'
     '• PersistencePair — Persistent homology persistence pair (birth, death)\n'
     '• FiltrationResult — Vietoris-Rips filtration result (H0 and H1 persistence pair lists)\n'
     '• UnionFind — Union-Find data structure (for connected component tracking)'
@@ -81,32 +81,32 @@ doc.add_paragraph(
 
 doc.add_heading('3. Core Algorithm Methods', level=1)
 
-doc.add_heading('3.1 Bézier Curve Geometric Features (128-dim)', level=2)
+doc.add_heading('3.1 Bezier Curve Geometric Features (128-dim)', level=2)
 doc.add_paragraph(
-    '• cubicBezier(t, P0, P1, P2, P3) — Compute Bézier curve point coordinates\n'
-    '  B(t) = (1-t)³P₀ + 3(1-t)²tP₁ + 3(1-t)t²P₂ + t³P₃\n\n'
+    '• cubicBezier(t, P0, P1, P2, P3) — Compute Bezier curve point coordinates\n'
+    '  B(t) = (1-t)^3*P0 + 3(1-t)^2*t*P1 + 3(1-t)*t^2*P2 + t^3*P3\n\n'
     '• bezierDerivative1(t, P0-P3) — First derivative (velocity vector)\n'
-    '  B\'(t) = 3(1-t)²(P₁-P₀) + 6(1-t)t(P₂-P₁) + 3t²(P₃-P₂)\n\n'
+    '  B\'(t) = 3(1-t)^2*(P1-P0) + 6(1-t)*t*(P2-P1) + 3*t^2*(P3-P2)\n\n'
     '• bezierDerivative2(t, P0-P3) — Second derivative (acceleration vector)\n'
-    '  B\'\'(t) = 6(1-t)(P₂-2P₁+P₀) + 6t(P₃-2P₂+P₁)\n\n'
+    '  B\'\'(t) = 6(1-t)*(P2-2*P1+P0) + 6*t*(P3-2*P2+P1)\n\n'
     '• arcLength(P0-P3) — Arc length computation (Simpson numerical integration)\n'
-    '  l_i = ∫₀¹ |B\'(t)| dt\n\n'
+    '  l_i = integral_0^1 |B\'(t)| dt\n\n'
     '• curvatureEnergy(P0-P3) — Curvature energy\n'
-    '  κ_i = ∫₀¹ |B\'\'(t)| dt\n\n'
+    '  kappa_i = integral_0^1 |B\'\'(t)| dt\n\n'
     '• polygonArea(P0-P3) — Control polygon area (shoelace formula)\n'
     '• controlPolygonAreaRatio(P0-P3) — Scale-invariant shape descriptor\n'
-    '  r_i = Area(P₀P₁P₂P₃) / l_i²\n\n'
+    '  r_i = Area(P0P1P2P3) / l_i^2\n\n'
     '• bezierGeometricFeatures(segments, nClusters, clusterCenters) — '
-    'Extract 128-dim Bézier geometric features: per-segment computation (arc length/curvature/area ratio) '
-    '→ normalization → Gaussian soft assignment → L1-normalized histogram'
+    'Extract 128-dim Bezier geometric features: per-segment computation (arc length/curvature/area ratio) '
+    '-> normalization -> Gaussian soft assignment -> L1-normalized histogram'
 )
 
 doc.add_heading('3.2 Hu Invariant Moments (7-dim)', level=2)
 doc.add_paragraph(
     '• computeHuMoments(glyphImage[64][64]) — Compute 7 Hu invariant moments\n'
-    '  Steps: (1) Compute image moments and centroid (2) Compute central moments μpq '
-    '(3) Scale-normalized moments ηpq (4) 7 Hu moments φ₁-φ₇ '
-    '(5) Signed logarithm transform h_i = sign(φ_i)·log(1+|φ_i|)\n\n'
+    '  Steps: (1) Compute image moments and centroid (2) Compute central moments mu_pq '
+    '(3) Scale-normalized moments eta_pq (4) 7 Hu moments phi_1-phi_7 '
+    '(5) Signed logarithm transform h_i = sign(phi_i)*log(1+|phi_i|)\n\n'
     '  Theoretical guarantee: Strictly invariant to translation, rotation, and uniform scaling\n'
     '  Standalone accuracy: 71.5%'
 )
@@ -114,37 +114,37 @@ doc.add_paragraph(
 doc.add_heading('3.3 Persistent Homology Topological Features (32-dim)', level=2)
 doc.add_paragraph(
     '• farthestPointSampling(points, nSamples) — Farthest point sampling\n'
-    '  Downsample ~4096 foreground pixels to 200 representative points (O(np²) → O(200²) tractable)\n\n'
+    '  Downsample ~4096 foreground pixels to 200 representative points (O(np^2) -> O(200^2) tractable)\n\n'
     '• computeDistanceMatrix(points) — Euclidean distance matrix\n\n'
     '• vietorisRipsFiltration(points, epsilonMax, nSteps) — '
     'Vietoris-Rips complex filtration\n'
-    '  H₀: Track connected component merging events via Union-Find\n'
-    '  H₁: Approximate hole detection (1-cycles) via triangle filling\n\n'
+    '  H0: Track connected component merging events via Union-Find\n'
+    '  H1: Approximate hole detection (1-cycles) via triangle filling\n\n'
     '• computePersistenceStatistics(filtration) — Persistence statistics (8-dim)\n'
-    '  H₀ and H₁ each with 4 statistics: mean/max/sum/variance\n\n'
+    '  H0 and H1 each with 4 statistics: mean/max/sum/variance\n\n'
     '• computeBottleneckFeatures(pairs, refDiagrams) — Bottleneck distance (8-dim)\n'
     '  Distance between query diagram and 8 BGFL reference persistence diagrams\n\n'
     '• computePersistenceLandscapes(pairsH0, pairsH1) — Persistence landscapes (16-dim)\n'
-    '  4 landscape functions × 2 resolution levels'
+    '  4 landscape functions x 2 resolution levels'
 )
 
 doc.add_heading('4. GTIR Feature Fusion', level=1)
 doc.add_paragraph(
     '• extractGTIR(glyphImage, controlPoints, clusterCenters, refH0, refH1)\n'
-    '  Extract complete 167-dimensional feature vector: v_g = [α·b_g ‖ β·h_g ‖ γ·p_g]\n\n'
+    '  Extract complete 167-dimensional feature vector: v_g = [alpha*b_g || beta*h_g || gamma*p_g]\n\n'
     '• extractGTIRFromGlyph(glyphImage, controlPoints) — Convenience method\n'
-    '  Automatically approximates Bézier segments from binary contours when control points not provided\n\n'
+    '  Automatically approximates Bezier segments from binary contours when control points not provided\n\n'
     '• gtirWeightedCosineSimilarity(v1, v2) — Component-weighted cosine similarity\n'
-    '  sim(g₁,g₂) = w_b·cos(b₁,b₂) + w_h·cos(h₁,h₂) + w_p·cos(p₁,p₂)\n\n'
+    '  sim(g1,g2) = w_b*cos(b1,b2) + w_h*cos(h1,h2) + w_p*cos(p1,p2)\n\n'
     '• cosineSimilarity(v1, v2) — Standard cosine similarity'
 )
 
 doc.add_heading('5. Performance Metrics', level=1)
 doc.add_paragraph(
-    '• GTIR single-character feature extraction time: 8.4 ± 1.2 ms (single-core CPU)\n'
+    '• GTIR single-character feature extraction time: 8.4 +- 1.2 ms (single-core CPU)\n'
     '• GTIR single-mode recognition accuracy: 97.2%\n'
     '• Persistent homology feature overhead: ~3.1 ms/character\n'
-    '• Memory footprint: ~40 KB (60 classes × 167 dimensions × 8 bytes/double)\n'
+    '• Memory footprint: ~40 KB (60 classes x 167 dimensions x 8 bytes/double)\n'
     '• Feature dimension: 167 (128 + 7 + 32)\n'
     '• Java dependencies: Standard library only (java.util.*), no external dependencies'
 )
@@ -174,19 +174,19 @@ doc.add_paragraph(
     'Character Class Composition (60 classes):\n'
     '• 10 digits: 0-9\n'
     '• 26 uppercase English letters: A-Z\n'
-    '• 24 high-frequency Chinese characters: 薪资经验历学地址公司行业职位名称称要求描述福利待遇\n\n'
+    '• 24 high-frequency Chinese characters: Xin, Zi, Jing, Yan, Li, Xue, Di, Zhi, Gong, Si, Hang, Ye, Zhi, Wei, Ming, Cheng, Yao, Qiu, Miao, Shu, Fu, Li, Dai, Yu\n\n'
     'Reference Fonts (4): SimSun, SimHei, KaiTi, Microsoft YaHei\n\n'
-    'Storage footprint: ~40 KB (60 × 167 × 8 bytes/double ≈ 80 KB actual)'
+    'Storage footprint: ~40 KB (60 x 167 x 8 bytes/double ~= 80 KB actual)'
 )
 
 doc.add_heading('2. Class Structure', level=1)
 doc.add_paragraph(
     'Main Class: BaselineGlyphFeatureLibrary (implements Serializable for persistence)\n\n'
     'Core Fields:\n'
-    '• prototypes: Map<String, double[]> — Character → prototype vector mapping\n'
-    '• perFontVectors: Map<String, List<double[]>> — Character → per-font GTIR vector list\n'
+    '• prototypes: Map<String, double[]> — Character -> prototype vector mapping\n'
+    '• perFontVectors: Map<String, List<double[]>> — Character -> per-font GTIR vector list\n'
     '• referenceH0Diagrams / referenceH1Diagrams — Reference persistence diagrams (8 each)\n'
-    '• clusterCenters: double[128][3] — Bézier cluster centers\n\n'
+    '• clusterCenters: double[128][3] — Bezier cluster centers\n\n'
     'Constant Arrays:\n'
     '• DIGITS[10], UPPERCASE[26], CHINESE_CHARS[24], ALL_CHARACTERS[60]\n'
     '• REFERENCE_FONTS[4]'
@@ -195,7 +195,7 @@ doc.add_paragraph(
 doc.add_heading('3. Core Methods', level=1)
 doc.add_paragraph(
     '• buildPrototype(char, gtirVectors) — Build prototype (centroid mean)\n'
-    '  prototype = mean(v₁, v₂, ..., vₙ)\n\n'
+    '  prototype = mean(v1, v2, ..., vn)\n\n'
     '• addCharacter(char, gtirVectors) — Add/update character class\n'
     '  Updates both perFontVectors and prototypes simultaneously\n\n'
     '• removeCharacter(char) — Remove character class\n\n'
@@ -210,16 +210,16 @@ doc.add_paragraph(
     '• getMemoryFootprint() — Estimate memory footprint in bytes\n\n'
     '• save(filepath) / load(filepath) — Java serialization persistence\n'
     '• initializeBGFL() — Factory method: creates empty BGFL (8 empty reference persistence diagrams\n'
-    '  and 128×3 random cluster center initialization)\n\n'
+    '  and 128x3 random cluster center initialization)\n\n'
     'GTIR extractor lazily loaded via getExtractor(), using transient modifier to avoid serialization'
 )
 
 doc.add_heading('4. Performance Metrics', level=1)
 doc.add_paragraph(
-    '• Storage size: ~80 KB (60 prototypes × 167-dim × 8 bytes/double)\n'
+    '• Storage size: ~80 KB (60 prototypes x 167-dim x 8 bytes/double)\n'
     '  Including perFontVectors: ~400 KB total\n'
-    '• Single-character similarity query: O(60) ≈ microseconds\n'
-    '• Top-K query (K=3): Stream-based sorting ≈ microseconds\n'
+    '• Single-character similarity query: O(60) ~= microseconds\n'
+    '• Top-K query (K=3): Stream-based sorting ~= microseconds\n'
     '• Extensibility to larger character sets: HNSW approximate nearest neighbor index recommended\n'
     '  Estimated retrieval latency for full GB2312 set (6,763 classes): 8-12 ms\n'
     '• Serialization format: Java Object Serialization (.ser)'
@@ -243,11 +243,11 @@ doc.add_heading('1. Overview', level=1)
 doc.add_paragraph(
     'This class implements the second core innovation of the paper — a deep glyph recognition network '
     'based on Siamese contrastive learning. '
-    'Two weight-sharing CNN branches independently map 64×64×1 glyph images into 64-dimensional '
+    'Two weight-sharing CNN branches independently map 64x64x1 glyph images into 64-dimensional '
     'Euclidean embedding space, where L2 distance corresponds to glyph dissimilarity.\n\n'
     'Design Decision — Why CNN over Vision Transformer (ViT):\n'
     '(i) CNN\'s translation equivariance and lower data requirements are superior for small datasets (18,000 pairs)\n'
-    '(ii) 64×64 single-channel glyph images lack the multi-scale semantic content optimized for ViTs\n'
+    '(ii) 64x64 single-channel glyph images lack the multi-scale semantic content optimized for ViTs\n'
     '(iii) Compact CNN (1.25M parameters) supports CPU deployment'
 )
 
@@ -255,14 +255,14 @@ doc.add_heading('2. Network Architecture', level=1)
 
 doc.add_heading('2.1 CNN Backbone', level=2)
 doc.add_paragraph(
-    '4 sequential convolutional blocks (Conv2D → BatchNorm → ReLU → MaxPool2x2):\n'
-    '• Block 1: 1→32 channels, 3×3 conv, 2×2 pooling → 32×32×32\n'
-    '• Block 2: 32→64 channels, 3×3 conv, 2×2 pooling → 16×16×64\n'
-    '• Block 3: 64→128 channels, 3×3 conv, 2×2 pooling → 8×8×128\n'
-    '• Block 4: 128→256 channels, 3×3 conv, 2×2 pooling → 4×4×256\n'
-    'Global Average Pooling (AdaptiveAvgPool2d) → 256-dim feature vector\n\n'
-    'Projection Head: 256 → FC(128) → BatchNorm → ReLU → Dropout → FC(64) '
-    '→ L2 Normalization\n\n'
+    '4 sequential convolutional blocks (Conv2D -> BatchNorm -> ReLU -> MaxPool2x2):\n'
+    '• Block 1: 1->32 channels, 3x3 conv, 2x2 pooling -> 32x32x32\n'
+    '• Block 2: 32->64 channels, 3x3 conv, 2x2 pooling -> 16x16x64\n'
+    '• Block 3: 64->128 channels, 3x3 conv, 2x2 pooling -> 8x8x128\n'
+    '• Block 4: 128->256 channels, 3x3 conv, 2x2 pooling -> 4x4x256\n'
+    'Global Average Pooling (AdaptiveAvgPool2d) -> 256-dim feature vector\n\n'
+    'Projection Head: 256 -> FC(128) -> BatchNorm -> ReLU -> Dropout -> FC(64) '
+    '-> L2 Normalization\n\n'
     'Total trainable parameters: ~1.25M\n'
     'Weight initialization: He initialization (optimized for ReLU), random seed 42'
 )
@@ -272,37 +272,37 @@ doc.add_paragraph(
     '• ConvWeights — 4D tensor weights [outC][inC][kH][kW] + bias[outC]\n'
     '• FCWeights — 2D fully-connected weights [outDim][inDim] + bias[outDim]\n'
     '• BatchNormParams — Batch normalization parameters\n'
-    '  Contains γ(scale), β(shift), runningMean, runningVar (momentum 0.9)'
+    '  Contains gamma(scale), beta(shift), runningMean, runningVar (momentum 0.9)'
 )
 
 doc.add_heading('2.3 Contrastive Loss Function', level=2)
 doc.add_paragraph(
     'contrastiveLoss(emb1, emb2, label):\n'
-    'L(y, d) = ½[y·d² + (1-y)·max(0, m-d)²]\n\n'
-    'Where: d = ‖emb₁-emb₂‖₂ (Euclidean distance)\n'
-    'y ∈ {0,1}: 1 = same character, 0 = different characters\n'
+    'L(y, d) = 1/2*[y*d^2 + (1-y)*max(0, m-d)^2]\n\n'
+    'Where: d = ||emb1-emb2||_2 (Euclidean distance)\n'
+    'y in {0,1}: 1 = same character, 0 = different characters\n'
     'm = 1.0 (distance margin)\n\n'
     'This loss directly optimizes the glyph topological invariance condition (Definition 3 in paper):\n'
-    '• Same character pairs → pull closer (minimize d²)\n'
-    '• Different character pairs → push apart beyond margin (penalize only when d < m)'
+    '• Same character pairs -> pull closer (minimize d^2)\n'
+    '• Different character pairs -> push apart beyond margin (penalize only when d < m)'
 )
 
 doc.add_heading('3. Forward Propagation', level=1)
 doc.add_paragraph(
-    '• forwardOne(glyphImage[64][64], training) → double[64] embedding vector\n'
+    '• forwardOne(glyphImage[64][64], training) -> double[64] embedding vector\n'
     '  Complete forward propagation pipeline:\n'
-    '  (1) Format conversion [H][W] → [C][H][W] (single channel)\n'
-    '  (2) 4 Conv→BN→ReLU→MaxPool blocks\n'
-    '  (3) Global average pooling → 256-dim features\n'
-    '  (4) FC projection 256→128→64-dim → L2 normalization\n\n'
-    '• forward(img1, img2, training) → double[2][64]\n'
+    '  (1) Format conversion [H][W] -> [C][H][W] (single channel)\n'
+    '  (2) 4 Conv->BN->ReLU->MaxPool blocks\n'
+    '  (3) Global average pooling -> 256-dim features\n'
+    '  (4) FC projection 256->128->64-dim -> L2 normalization\n\n'
+    '• forward(img1, img2, training) -> double[2][64]\n'
     '  Forward pass for a pair of images, returns two embedding vectors\n\n'
-    '• getEmbedding(img) → double[64]\n'
+    '• getEmbedding(img) -> double[64]\n'
     '  Inference mode: eval + no_grad, returns L2-normalized embedding\n\n'
     '• euclideanDistance(emb1, emb2) — Compute Euclidean distance\n\n'
     'Manual Implementation of Forward Propagation Operations:\n'
     '• conv2d(input, convWeights, stride, padding) — Standard convolution with padding\n'
-    '• maxPool2d(input) — 2×2 max pooling (stride 2)\n'
+    '• maxPool2d(input) — 2x2 max pooling (stride 2)\n'
     '• batchNormAndReLU(input, bnParams, training) — BN + ReLU (updates running stats during training)\n'
     '• globalAvgPool(input) — Global average pooling\n'
     '• fcLayer(input, fcWeights) — Fully-connected layer'
@@ -311,9 +311,9 @@ doc.add_paragraph(
 doc.add_heading('4. Data Augmentation', level=1)
 doc.add_paragraph(
     'Inner class GlyphAugmentation provides training-time data augmentation:\n'
-    '• randomRotation — Random rotation (±8°)\n'
-    '• randomScaling — Random anisotropic scaling (0.85-1.15×)\n'
-    '• addGaussianNoise — Additive Gaussian noise (σ=0.02)\n'
+    '• randomRotation — Random rotation (+-8 deg)\n'
+    '• randomScaling — Random anisotropic scaling (0.85-1.15x)\n'
+    '• addGaussianNoise — Additive Gaussian noise (sigma=0.02)\n'
     '• apply — Random combination of augmentations (probabilities: rotation 70%/scaling 70%/noise 50%)\n\n'
     'Uses bilinear interpolation (bilinearInterpolate) for resampling'
 )
@@ -321,7 +321,7 @@ doc.add_paragraph(
 doc.add_heading('5. Training Configuration & Inference Performance', level=1)
 doc.add_paragraph(
     'Training Configuration:\n'
-    '• Training data: 18,000 pairs (60 classes × 15 fonts)\n'
+    '• Training data: 18,000 pairs (60 classes x 15 fonts)\n'
     '• Font-level hierarchical data partitioning (same fonts in same split)\n'
     '• Train/Validation/Test = 60:15:25\n'
     '• Optimizer: Adam (lr=1e-3), StepLR (decay 0.5 every 20 epochs)\n'
@@ -329,7 +329,7 @@ doc.add_paragraph(
     '• Convergence time: ~23.5 minutes (NVIDIA Tesla V100 GPU)\n\n'
     'Inference Performance:\n'
     '• GPU: 12.5 ms/character (Tesla V100)\n'
-    '• CPU: 38 ± 5 ms/character (Xeon E5-2680 v4)\n'
+    '• CPU: 38 +- 5 ms/character (Xeon E5-2680 v4)\n'
     '• Embedding dimension: 64 (compact and efficient)\n\n'
     'Note: This pure Java implementation is suitable for CPU inference. For GPU acceleration '
     'in production, consider integrating with DeepLearning4J (DL4J) or TensorFlow Java.'
@@ -358,16 +358,16 @@ doc.add_paragraph(
     'Stage 1 (Fast GTIR Intuition):\n'
     '  1. Extract 167-dim GTIR from unknown encrypted glyph\n'
     '  2. Compare with 60 BGFL prototypes via component-weighted cosine similarity\n'
-    '  3. If max_similarity ≥ θ (0.85) → accept Stage 1 result immediately\n'
+    '  3. If max_similarity >= theta (0.85) -> accept Stage 1 result immediately\n'
     '  4. Performance: 2.1 ms/character, resolves ~92% of queries at this stage\n\n'
     'Stage 2 (Deliberate Siamese Verification):\n'
     '  1. Pair unknown glyph with Top-K (K=3) BGFL candidates\n'
-    '  2. Forward each pair through Siamese network → embedding distance\n'
+    '  2. Forward each pair through Siamese network -> embedding distance\n'
     '  3. Select candidate with minimum Euclidean distance\n'
-    '  4. If min_distance < d_reject (0.8) → accept; otherwise mark UNRECOGNIZED\n'
+    '  4. If min_distance < d_reject (0.8) -> accept; otherwise mark UNRECOGNIZED\n'
     '  5. Performance: 12.5 ms/character, ~8% of queries escalate to this stage\n\n'
-    'Weighted average latency: 0.92×2.1 + 0.08×12.5 = 3.5 ms/character\n'
-    '3.6× speedup vs. routing all queries through Siamese only'
+    'Weighted average latency: 0.92x2.1 + 0.08x12.5 = 3.5 ms/character\n'
+    '3.6x speedup vs. routing all queries through Siamese only'
 )
 
 doc.add_heading('2. Key Data Structures', level=1)
@@ -387,25 +387,25 @@ doc.add_paragraph(
 
 doc.add_heading('3. Core Methods', level=1)
 doc.add_paragraph(
-    '• recognize(glyphImage, controlPoints) → RecognitionResult\n'
+    '• recognize(glyphImage, controlPoints) -> RecognitionResult\n'
     '  Complete two-stage hierarchical recognition pipeline:\n'
     '  (1) Extract query GTIR vector\n'
     '  (2) BGFL Top-K matching\n'
-    '  (3) Check Stage 1 threshold → if passed, return directly\n'
+    '  (3) Check Stage 1 threshold -> if passed, return directly\n'
     '  (4) Siamese verification of Top-K candidates\n'
-    '  (5) Check Stage 2 rejection threshold → return best match or "?"\n\n'
-    '• recognize(gtirVector) → RecognitionResult\n'
+    '  (5) Check Stage 2 rejection threshold -> return best match or "?"\n\n'
+    '• recognize(gtirVector) -> RecognitionResult\n'
     '  Simplified version: GTIR-only (no glyph image needed), suitable for feature-only scenarios\n\n'
-    '• getStats() → Map<String, Double>\n'
+    '• getStats() -> Map<String, Double>\n'
     '  Get recognition statistics: overall accuracy, Stage 1/2/rejection ratios, average latency'
 )
 
 doc.add_heading('4. Key Parameters & Tuning', level=1)
 doc.add_paragraph(
-    'θ (Stage 1 threshold) controls accuracy-latency tradeoff:\n'
-    '• θ=0.80: Accuracy 99.45%, latency 4.7 ms/char (+35%)\n'
-    '• θ=0.85 (paper\'s chosen value): Accuracy 99.4%, latency 3.5 ms/char (Pareto optimal knee point)\n'
-    '• θ=0.90: Accuracy 99.1%, latency 2.8 ms/char (-20%)\n\n'
+    'theta (Stage 1 threshold) controls accuracy-latency tradeoff:\n'
+    '• theta=0.80: Accuracy 99.45%, latency 4.7 ms/char (+35%)\n'
+    '• theta=0.85 (paper\'s chosen value): Accuracy 99.4%, latency 3.5 ms/char (Pareto optimal knee point)\n'
+    '• theta=0.90: Accuracy 99.1%, latency 2.8 ms/char (-20%)\n\n'
     'K=3 (Number of Stage 2 candidates)\n'
     'd_reject=0.8 (Stage 2 rejection threshold)\n\n'
     'GTIR-Siamese Complementarity (Paper Ablation Study):\n'
@@ -419,7 +419,7 @@ doc.add_paragraph(
     '• HierarchicalFusionRecognizer(bgfl, siameseModel, theta, K, dReject)\n'
     '  Full-parameter constructor\n\n'
     '• HierarchicalFusionRecognizer(bgfl, siameseModel)\n'
-    '  Convenience constructor with default parameters (θ=0.85, K=3, dReject=0.8)\n\n'
+    '  Convenience constructor with default parameters (theta=0.85, K=3, dReject=0.8)\n\n'
     '• createRecognizer(bgfl, siameseModel)\n'
     '  Static factory method returning a pre-configured recognizer instance'
 )
@@ -460,8 +460,8 @@ doc.add_paragraph(
     '• d_p50: median response latency (ms) — 8 bins\n'
     '• r_captcha: CAPTCHA trigger rate [0,1] — 5 bins\n'
     '• c_block: cumulative blocks count — 5 bins\n'
-    '• c̄_gtir: per-page GTIR confidence mean — 5 bins\n\n'
-    'Theoretical state count after discretization: ≈2.4×10⁶, effective: ≈3×10⁴ (many combinations invalid)\n'
+    '• c_bar_gtir: per-page GTIR confidence mean — 5 bins\n\n'
+    'Theoretical state count after discretization: ~2.4x10^6, effective: ~3x10^4 (many combinations invalid)\n'
     'Uses prime-based hashing for compact encoding'
 )
 
@@ -469,9 +469,9 @@ doc.add_heading('2.2 Action Space & Reward Function', level=2)
 doc.add_paragraph(
     'Action Space A = {500, 1000, 2000, 5000, 10000} ms (5 discrete request intervals)\n\n'
     'Reward Function:\n'
-    'r(s,a) = r_succ − λ₁·r_captcha − λ₂·penalty_latency\n'
-    'λ₁=2.0, λ₂=0.01\n'
-    'penalty_latency = max(0, d_p50 − 3000)/1000\n'
+    'r(s,a) = r_succ - lambda_1*r_captcha - lambda_2*penalty_latency\n'
+    'lambda_1=2.0, lambda_2=0.01\n'
+    'penalty_latency = max(0, d_p50 - 3000)/1000\n'
     '(only penalizes latency exceeding 3 seconds)\n\n'
     'This reward function directly encodes the utility function of a data collector in adversarial environments:\n'
     'rewards high success rates, penalizes CAPTCHA triggers and excessive latency'
@@ -479,11 +479,11 @@ doc.add_paragraph(
 
 doc.add_heading('2.3 Q-Learning Algorithm', level=2)
 doc.add_paragraph(
-    'Q(s_t, a_t) ← Q(s_t, a_t) + η[r_{t+1} + γ·max_a Q(s_{t+1}, a) − Q(s_t, a_t)]\n\n'
-    '• Learning rate η=0.1, discount factor γ=0.95\n'
-    '• ε-greedy exploration: ε decays from 0.3 to 0.05 (decay rate 0.995/episode)\n'
+    'Q(s_t, a_t) <- Q(s_t, a_t) + eta*[r_{t+1} + gamma*max_a Q(s_{t+1}, a) - Q(s_t, a_t)]\n\n'
+    '• Learning rate eta=0.1, discount factor gamma=0.95\n'
+    '• epsilon-greedy exploration: epsilon decays from 0.3 to 0.05 (decay rate 0.995/episode)\n'
     '• Optimistic initialization: all Q-values initialized to 1.0 (encourages exploration)\n'
-    '• Q-table size: ~30,000 states × 5 actions ≈ 150,000 entries ≈ 600 KB\n'
+    '• Q-table size: ~30,000 states x 5 actions ~= 150,000 entries ~= 600 KB\n'
     '• Convergence: ~287 episodes (TD error < 0.01)\n\n'
     'Inner Classes:\n'
     '• EnvironmentalState — Environmental state container (7 fields)\n'
@@ -494,12 +494,12 @@ doc.add_paragraph(
 doc.add_heading('3. Four Operational Modes', level=1)
 doc.add_paragraph(
     'The learned policy induces four emergent operational modes:\n\n'
-    '1. EXPLORATION: ε>0.2, collecting environmental statistics\n'
+    '1. EXPLORATION: epsilon>0.2, collecting environmental statistics\n'
     '2. EXPLOITATION: Greedy actions maximizing throughput\n'
     '   Conditions: successRate>0.85, captchaRate<0.02, gtirConfidence>0.90\n'
     '3. EVASION: Conservative actions (10000ms)\n'
-    '   Trigger: captchaRate>0.1 or cumulativeBlocks≥3\n'
-    '4. RECOVERY: Gradual acceleration 5000→2000→1000ms\n'
+    '   Trigger: captchaRate>0.1 or cumulativeBlocks>=3\n'
+    '4. RECOVERY: Gradual acceleration 5000->2000->1000ms\n'
     '   Condition: after exiting EVASION, stepwise return to normal rate\n\n'
     'State transitions include hysteresis mechanism to prevent rapid oscillation'
 )
@@ -510,8 +510,8 @@ doc.add_paragraph(
     '• maxTokens: Maximum tokens (= maxConcurrentConnections, default 4)\n'
     '• tokens: Current token count\n'
     '• refillRate: Refill rate (tokens/ms, dynamically adjusted by Q-Learning decisions)\n'
-    '• consume() → boolean: Attempts to consume one token, returns whether request is allowed\n'
-    '• timeUntilAvailable() → long: Predicts wait time (ms) until next token becomes available\n'
+    '• consume() -> boolean: Attempts to consume one token, returns whether request is allowed\n'
+    '• timeUntilAvailable() -> long: Predicts wait time (ms) until next token becomes available\n'
     '• setRefillRate(rate): Dynamically adjusts refill rate\n\n'
     'Classic token bucket algorithm implementation, refills tokens proportionally to elapsed time on each refill()'
 )
@@ -543,7 +543,7 @@ doc.add_heading('1. Overview', level=1)
 doc.add_paragraph(
     'This class implements Layer 2 of the system architecture — the Data Collection Layer. '
     'It orchestrates HTTP request dispatch through a modular pipeline '
-    '(Request Scheduler → IP Proxy Rotator → Browser Fingerprint Manager → Rate Limiter), '
+    '(Request Scheduler -> IP Proxy Rotator -> Browser Fingerprint Manager -> Rate Limiter), '
     'serving as the primary target of platform anti-crawling defenses '
     'and directly executing scheduling decisions from the Q-Learning module.'
 )
@@ -554,10 +554,10 @@ doc.add_heading('2.1 IP Proxy Rotator', level=2)
 doc.add_paragraph(
     'ProxyEntry Inner Class:\n'
     '• address/port: Proxy address\n'
-    '• successRate: EMA-smoothed success rate (α=0.1)\n'
+    '• successRate: EMA-smoothed success rate (alpha=0.1)\n'
     '• avgResponseTime: EMA-smoothed average response time\n'
     '• consecutiveFailures: Consecutive failure count\n'
-    '• cooldownUntil: Cooldown period end timestamp (3 consecutive failures → 5 minute cooldown)\n\n'
+    '• cooldownUntil: Cooldown period end timestamp (3 consecutive failures -> 5 minute cooldown)\n\n'
     'IPProxyRotator:\n'
     '• addProxy/removeProxy: Dynamic proxy pool management\n'
     '• selectProxy(): Weighted random selection (weight = successRate+0.1, Laplace smoothing)\n'
@@ -568,7 +568,7 @@ doc.add_paragraph(
 doc.add_heading('2.2 Browser Fingerprint Manager', level=2)
 doc.add_paragraph(
     '• 5 User-Agent strings rotation (Chrome/Edge/Firefox/Safari/Linux Chrome)\n'
-    '• 6 screen resolutions (1920×1080 down to 1680×1050)\n'
+    '• 6 screen resolutions (1920x1080 down to 1680x1050)\n'
     '• 4 WebGL renderer strings (NVIDIA/Intel/AMD GPU)\n\n'
     '• getNextUserAgent(): Rotating UA acquisition\n'
     '• getNextResolution(): Rotating resolution acquisition\n'
@@ -580,18 +580,18 @@ doc.add_paragraph(
 doc.add_heading('2.3 Web Data Collector', level=2)
 doc.add_paragraph(
     'Core Methods:\n'
-    '• collectPage(url, extraHeaders) → String:\n'
-    '  Complete single-page collection flow: wait for token → consume token → select proxy → '
-    'build headers → send request → record metrics → update environment state\n\n'
-    '• startCollectionCampaign(configs, parseCallback) → List<Map>:\n'
+    '• collectPage(url, extraHeaders) -> String:\n'
+    '  Complete single-page collection flow: wait for token -> consume token -> select proxy -> '
+    'build headers -> send request -> record metrics -> update environment state\n\n'
+    '• startCollectionCampaign(configs, parseCallback) -> List<Map>:\n'
     '  Runs multi-platform, multi-category collection campaign. Iterates pages per configuration,\n'
     '  invokes parseCallback for real-time parsing on each successful page\n\n'
     '• updateEnvironmentalState(): Computes environmental metrics from sliding window\n'
     '  of last 50 requests over 5 minutes\n\n'
     '• detectCaptcha(content): Detects CAPTCHA challenges\n'
-    '  (CAPTCHA/verification code/geetest/人机验证)\n'
+    '  (CAPTCHA/verification code/geetest/human verification)\n'
     '• detectBlock(content): Detects IP blocks\n'
-    '  (IP blocked/access denied/访问被拒绝/too many requests)'
+    '  (IP blocked/access denied/access denied/too many requests)'
 )
 
 doc.add_heading('3. Data Models', level=1)
@@ -614,7 +614,7 @@ doc.add_paragraph(
     '• Job Categories: Technology/Finance/Healthcare/Education/Manufacturing\n'
     '• Cities: Beijing/Shanghai/Shenzhen/Hangzhou\n'
     '• Collection Period: December 2025 – February 2026\n'
-    '• 20 independent tasks × 7 days = 140 task-days\n'
+    '• 20 independent tasks x 7 days = 140 task-days\n'
     '• Max concurrent connections: 4, Min request interval: 500ms\n\n'
     'Monitoring Metrics (getCollectionStats()):\n'
     '• Total requests / Successful pages / Block count / CAPTCHA count\n'
@@ -668,7 +668,7 @@ doc.add_heading('3. Three-Tier Parse Fallback Strategy', level=1)
 
 doc.add_heading('3.1 Tier 1: CSS Selector (CSSSelectorParser)', level=2)
 doc.add_paragraph(
-    '• extract(html, field) → String:\n'
+    '• extract(html, field) -> String:\n'
     '  Iterates through the field\'s cssSelectors list, attempts selector matching in order\n'
     '  Returns first non-empty result\n'
     '• Resolves >95% of parsing requests\n'
@@ -677,7 +677,7 @@ doc.add_paragraph(
 
 doc.add_heading('3.2 Tier 2: XPath Expression (XPathParser)', level=2)
 doc.add_paragraph(
-    '• extract(html, field) → String:\n'
+    '• extract(html, field) -> String:\n'
     '  Iterates through the field\'s xpathExpressions list\n'
     '  Only retries for fields where Tier 1 failed (avoid redundant parsing)\n'
     '• Production integration: javax.xml.xpath'
@@ -700,41 +700,41 @@ doc.add_heading('4. Four-Layer Data Quality Assurance', level=1)
 doc.add_heading('4.1 Layer 1: Deduplication', level=2)
 doc.add_paragraph(
     '• Exact deduplication: MD5 hash of field values, LinkedHashSet maintained (10K sliding window)\n'
-    '• Fuzzy deduplication: SimHash fingerprint → Hamming distance ≤ 3 deemed duplicate\n'
+    '• Fuzzy deduplication: SimHash fingerprint -> Hamming distance <= 3 deemed duplicate\n'
     '• computeMD5 / computeSimHash / hammingDistance helper methods'
 )
 
 doc.add_heading('4.2 Layer 2: Field Completeness Validation', level=2)
 doc.add_paragraph(
-    '• validateCompleteness(record) → List of missing fields\n'
+    '• validateCompleteness(record) -> List of missing fields\n'
     '• Checks that all required fields exist and are non-empty\n'
     '• Incomplete records marked as "missing_{field_name}"'
 )
 
 doc.add_heading('4.3 Layer 3: Cross-Field Semantic Consistency', level=2)
 doc.add_paragraph(
-    '• validateConsistency(record) → List of conflict issues\n'
+    '• validateConsistency(record) -> List of conflict issues\n'
     '• Salary range: Minimum salary < Maximum salary\n'
-    '• Experience-education consistency: Middle school education should not require 10+ years experience\n'
-    '• City name matching against list of 14 known cities'
+    '• Experience-education consistency: Junior high school education should not require 10+ years experience\n'
+    '• City name validation: checks against list of 14 known Chinese cities'
 )
 
 doc.add_heading('4.4 Layer 4: Temporal Version Management', level=2)
 doc.add_paragraph(
-    '• manageVersions(record): Group by composite key → Temporal sorting → Incremental version assignment\n'
+    '• manageVersions(record): Group by composite key -> Temporal sorting -> Incremental version assignment\n'
     '• Keeps only the latest version for each composite key\n'
     '• Detects data updates (same job posting collected at different times)'
 )
 
 doc.add_heading('5. Batch Processing & Statistics', level=1)
 doc.add_paragraph(
-    '• processBatch(records) → Filtered records list\n'
-    '  Sequentially processes through Layers 1→2→3→4, counts filtered by each layer\n\n'
-    '• getStrategyStats() → Parse strategy distribution (CSS/XPATH/VIPS/FAILED counts)\n'
-    '• getQualityReport() → Quality assurance system report\n\n'
+    '• processBatch(records) -> Filtered records list\n'
+    '  Sequentially processes through Layers 1->2->3->4, counts filtered by each layer\n\n'
+    '• getStrategyStats() -> Parse strategy distribution (CSS/XPATH/VIPS/FAILED counts)\n'
+    '• getQualityReport() -> Quality assurance system report\n\n'
     'Factory Methods:\n'
-    '• createParser() → Returns pre-configured MultiLevelParseFallback instance\n'
-    '• getQualityAssurance() → Gets associated DataQualityAssurance instance'
+    '• createParser() -> Returns pre-configured MultiLevelParseFallback instance\n'
+    '• getQualityAssurance() -> Gets associated DataQualityAssurance instance'
 )
 
 docs_list.append(('07_MultiLevel_Parse_Fallback_and_Data_Quality_Assurance_Java_Implementation.docx', doc))
@@ -804,14 +804,14 @@ doc.add_paragraph(
 doc.add_heading('4.2 Page Processing (processPage)', level=2)
 doc.add_paragraph(
     'Complete single-page processing pipeline:\n'
-    'decodePage → MultiLevelParser.extract → Return ExtractedRecord\n'
+    'decodePage -> MultiLevelParser.extract -> Return ExtractedRecord\n'
     'Simultaneously updates GTIR confidence for recognition-scheduling closed-loop integration'
 )
 
 doc.add_heading('4.3 Collection Campaign (collectAndProcess)', level=2)
 doc.add_paragraph(
     'Runs complete multi-platform collection campaign:\n'
-    '• 20 independent tasks × 7 days, systematic rotation across platforms/categories/cities\n'
+    '• 20 independent tasks x 7 days, systematic rotation across platforms/categories/cities\n'
     '• Real-time font decryption, Q-Learning adaptive scheduling\n'
     '• Four-tier QA filtering, prints QA pass rate'
 )
@@ -820,7 +820,7 @@ doc.add_heading('5. Evaluation & Reporting', level=1)
 doc.add_paragraph(
     '• evaluateDecodingAccuracy(samples, groundTruth):\n'
     '  Evaluates character-level decoding accuracy, supports per-character class precision analysis\n\n'
-    '• generateReport() → Map<String, Object>:\n'
+    '• generateReport() -> Map<String, Object>:\n'
     '  Generates comprehensive system performance report containing all 8 evaluation metrics from the paper:\n'
     '  (1) Character-level decoding accuracy (2) Hierarchical routing statistics (3) Latency metrics\n'
     '  (4) Collection efficiency (pages/min) (5) IP block rate (6) CAPTCHA trigger rate\n'
